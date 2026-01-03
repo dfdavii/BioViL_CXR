@@ -1,0 +1,436 @@
+# ============================================================================
+# BioViL Project .gitignore
+# ============================================================================
+
+# ============================================================================
+# Python
+# ============================================================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+Pipfile.lock
+
+# poetry
+poetry.lock
+
+# pdm
+.pdm.toml
+
+# PEP 582
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# ============================================================================
+# Machine Learning / Data Science
+# ============================================================================
+# PyTorch
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+
+# EXCEPT: Keep the best model checkpoint
+!biovil_best.pt
+!cxr_bert_best.pt
+
+# TensorBoard
+runs/
+logs/
+lightning_logs/
+
+# Weights & Biases
+wandb/
+
+# MLflow
+mlruns/
+
+# Data files
+*.csv
+*.tsv
+*.json
+*.jsonl
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# EXCEPT: Keep config files
+!configs/*.yaml
+!configs/*.json
+!package.json
+!package-lock.json
+
+# DICOM files
+*.dcm
+*.DCM
+
+# Images (large files)
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.tif
+*.svg
+
+# EXCEPT: Keep documentation images
+!docs/images/*.png
+!docs/images/*.jpg
+!README_images/*.png
+
+# Videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Compressed files
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# ============================================================================
+# Project-Specific Directories
+# ============================================================================
+# Large data directories
+data/raw/images/
+data/rsna_pneumonia/raw/
+data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_test_images/
+data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_test_images/stage_2_train_images/
+data/chexpert/
+data/ms_cxr/
+
+# Model checkpoints (except best models)
+outputs/checkpoints/*
+outputs/checkpoints/biovil_best.pt
+outputs/checkpoints/cxr_bert_best.pt
+outputs/checkpoints/.gitkeep
+
+# Training outputs
+outputs/logs/
+outputs/tensorboard/
+outputs/wandb/
+
+# Evaluation results (keep only summaries)
+outputs/evaluation/*/per_sample_*.json
+outputs/evaluation/*/predictions_*.json
+
+# Temporary outputs
+outputs/temp/
+outputs/cache/
+
+# Downloaded models
+models/pretrained/
+models/cache/
+
+# ============================================================================
+# IDEs and Editors
+# ============================================================================
+# VSCode
+.vscode/
+.vscode/*
+!.vscode/settings.json.example
+!.vscode/tasks.json.example
+!.vscode/launch.json.example
+!.vscode/extensions.json.example
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+.vim/
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# JetBrains
+.idea/
+*.iml
+out/
+
+# ============================================================================
+# Operating System
+# ============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.directory
+.Trash-*
+.nfs*
+
+# ============================================================================
+# Docker
+# ============================================================================
+# Don't ignore Dockerfile and docker-compose.yml
+# But ignore Docker volumes
+docker-data/
+docker-volumes/
+.dockerignore
+
+# ============================================================================
+# Node.js / Frontend
+# ============================================================================
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Testing
+/coverage
+
+# Production
+/build
+/dist
+
+# Misc
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ============================================================================
+# Secrets and Credentials
+# ============================================================================
+# API keys and secrets
+*.key
+*.pem
+*.p12
+.env
+.env.*
+secrets.yaml
+credentials.json
+.credentials/
+.aws/
+.azure/
+.gcp/
+
+# But keep example files
+!.env.example
+!secrets.yaml.example
+
+# ============================================================================
+# Documentation
+# ============================================================================
+# Build outputs
+docs/_build/
+docs/_static/
+docs/_templates/
+
+# ============================================================================
+# Misc
+# ============================================================================
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+*.save
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# System files
+.fuse_hidden*
+
+# ============================================================================
+# Keep These Files
+# ============================================================================
+# Add .gitkeep files to preserve empty directories
+!**/.gitkeep
+
+# Keep README and documentation
+!README.md
+!LICENSE
+!CONTRIBUTING.md
+!CHANGELOG.md
+
+# Keep config examples
+!configs/*.yaml.example
+!.env.example
+
+# Keep small sample data
+!data/samples/*.jpg
+!data/samples/*.png

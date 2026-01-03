@@ -1,0 +1,67 @@
+# Configuration for CXR-BERT Phase 1 Training (MLM + RSM)
+# ============= Model Configuration =============
+model:
+  # Architecture
+  hidden_size: 768
+  num_hidden_layers: 4  # Reduced for faster training (paper uses 12)
+  num_attention_heads: 4
+  intermediate_size: 512
+  max_position_embeddings: 512
+  
+  # Regularization
+  hidden_dropout_prob: 0.1
+  attention_probs_dropout_prob: 0.1
+  layer_norm_eps: 1e-12
+  
+  # Projection head for RSM
+  projection_head:
+    hidden_size: 512
+    proj_size: 128
+
+# ============= Training Configuration =============
+training:
+  num_epochs: 3
+  batch_size: 8
+  learning_rate: 5e-5
+  weight_decay: 0.01
+  warmup_steps: 1000
+  num_workers: 4
+  seed: 42
+  
+  # Loss configuration
+  mlm_probability: 0.15  # Probability of masking tokens
+  rsm_probability: 0.15  # Probability of shuffling sentences
+  rsm_temperature: 0.07  # Temperature for contrastive loss
+
+# ============= Data Configuration =============
+data:
+  # Input files
+  train_file: "data/processed/cxr_for_tokenizer.txt"
+  val_file: null  # Will split from train_file if null
+  
+  # Tokenizer
+  tokenizer_path: "data/tokenizer/radiology_tokenizer.json"
+  
+  # Processing
+  max_text_length: 512
+  val_split: 0.1  # 90% train, 10% val
+
+# ============= Output Configuration =============
+output:
+  checkpoint_dir: "outputs/checkpoints"
+  log_dir: "outputs/logs"
+  result_dir: "outputs/results"
+  save_every_n_epochs: 1
+  log_every_n_steps: 50
+
+# ============= Paper Reference =============
+# Reference: "Making the Most of Text Semantics to Improve Biomedical Vision–Language Processing"
+paper_specs:
+  # Phase 1: CXR-BERT Pretraining
+  - "Task 1: Masked Language Modeling (MLM) with 15% masking probability"
+  - "Task 2: Radiology Section Matching (RSM) - contrastive learning between report sections"
+  - "Temperature τ1 = 0.07 for RSM contrastive loss"
+  - "Joint training: L = L_MLM + L_RSM"
+  - "Text augmentation: Sentence shuffling with 15% probability"
+  - "Model: BERT-base architecture (12 layers, 768 hidden, 12 heads) adapted for radiology"
+  - "Dataset: MIMIC-CXR radiology reports"

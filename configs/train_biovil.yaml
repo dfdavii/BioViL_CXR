@@ -1,0 +1,111 @@
+# configs/train_biovil.yaml
+# Configuration for BioViL Phase 2 Training
+
+# ============= Model Configuration =============
+model:
+  text_encoder:
+    type: "cxr_bert"
+    checkpoint: "outputs/checkpoints/cxr_bert_epoch3.pt"
+    vocab_size: 14574
+    hidden_size: 768
+    num_hidden_layers: 4
+    num_attention_heads: 4
+    intermediate_size: 512
+    max_position_embeddings: 512
+    hidden_dropout_prob: 0.1
+    attention_probs_dropout_prob: 0.1
+    layer_norm_eps: 1e-12
+    projection_head:
+      hidden_dim: 512
+      output_dim: 128
+  
+  image_encoder:
+    type: "resnet50"
+    pretrained: true
+    embedding_dim: 128
+    projection_hidden_dim: 512
+    use_dilated_conv: true
+  
+  projection_head:
+    input_dim: 2048  # ResNet-50 output
+    hidden_size: 512
+    proj_size: 128
+
+# ============= Loss Configuration =============
+loss:
+  temperature: 0.5  # τ2 in paper (global alignment)
+  lambda_ga: 0.5    # Weight for global alignment loss
+  use_mlm: true     # Continue MLM training alongside GA
+
+# ============= Training Configuration =============
+training:
+  num_epochs: 3
+  batch_size: 8
+  learning_rate: 1e-5
+  weight_decay: 0.01
+  warmup_steps: 1000
+  num_workers: 4
+  seed: 42
+
+# ============= Data Configuration =============
+data:
+  dataset_type: "biovil"
+  report_file: "data/raw/indiana_reports.csv"
+  projection_file: "data/raw/indiana_projections.csv"
+  image_dir: "data/raw/images/images_normalized"
+  tokenizer_path: "data/tokenizer/radiology_tokenizer.json"
+  max_text_length: 512
+  val_split: 0.2  # 80% train, 20% val
+
+# ============= Data Augmentation =============
+augmentation:
+  image:
+    resize: 512
+    center_crop: 512
+    random_affine: true
+    rotation_degrees: 5
+    scale_range: [0.95, 1.05]
+    translate: [0.02, 0.02]
+    color_jitter: true
+    brightness: 0.2
+    contrast: 0.2
+    random_flip: false        # set True for fine-tuning tasks
+    gaussian_blur: false
+
+  text:
+    sentence_shuffle: true
+    shuffle_probability: 0.15
+
+# ============= Regularization =============
+regularization:
+  dropout: 0.1
+  text_encoder_dropout: 0.25  # Higher dropout for text (as per paper)
+  weight_decay: 0.01
+
+# ============= Output Configuration =============
+output:
+  checkpoint_dir: "outputs/checkpoints"
+  log_dir: "outputs/logs"
+  result_dir: "outputs/results"
+  save_every_n_epochs: 1
+  log_every_n_steps: 50
+
+# ============= Device Configuration =============
+device:
+  cuda: true
+  distributed: false
+  num_gpus: 1
+
+# ============= Paper Hyperparameters =============
+# Reference: "Making the Most of Text Semantics to Improve Biomedical Vision–Language Processing"
+paper_specs:
+  # Phase 2: BioViL Training
+  - "Image encoder: ResNet-50 pre-trained on ImageNet, fine-tuned with SimCLR on MIMIC-CXR"
+  - "Local embeddings: V = P_img(E_img(x_img)) ∈ R^(H/16 × W/16 × 128)"
+  - "Global embedding: v = pool(P_img(E_img(x_img))) ∈ R^128"
+  - "Text: Uses Impression section's [CLS] token t_I"
+  - "Global Alignment Loss: Symmetric contrastive loss with τ2=0.5"
+  - "Joint Loss: L_joint = λ_GA * L_GA + L_MLM (λ_GA=0.5)"
+  - "Continue MLM training during joint training"
+  - "Use dilated convolutions for higher resolution (segmentation)"
+  - "Text dropout: 25% (higher than standard BERT)"

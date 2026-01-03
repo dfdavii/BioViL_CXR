@@ -1,0 +1,6 @@
+# Fill with local dataset paths. Example keys:
+mimic_cxr_root: /path/to/mimic-cxr/
+mednli_root: /path/to/mednli/
+radnli_root: /path/to/radnli/
+rsna_root: /path/to/rsna/
+outputs: ./outputs/

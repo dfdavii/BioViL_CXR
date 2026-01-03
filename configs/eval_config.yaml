@@ -1,0 +1,160 @@
+# Configuration for BioViL Evaluation
+# ============= Model Paths =============
+model:
+  # BioViL trained model checkpoint
+  biovil_checkpoint: "outputs/checkpoints/biovil_best.pt"
+  
+  # CXR-BERT pretrained checkpoint (from Phase 1)
+  cxr_bert_checkpoint: "outputs/checkpoints/cxr_bert_epoch3.pt"
+  
+  # Tokenizer
+  tokenizer_path: "data/tokenizer/radiology_tokenizer.json"
+  
+  # Model architecture config
+  embedding_dim: 128
+  temperature: 0.5
+  
+  text_encoder:
+    type: "cxr_bert"
+    checkpoint: "outputs/checkpoints/cxr_bert_epoch3.pt"
+    vocab_size: 14574
+    hidden_size: 768
+    num_hidden_layers: 4
+    num_attention_heads: 4
+    intermediate_size: 512
+    max_position_embeddings: 512
+    hidden_dropout_prob: 0.1
+    attention_probs_dropout_prob: 0.1
+    layer_norm_eps: 1e-12
+    projection_head:
+      hidden_dim: 512
+      output_dim: 128
+    
+  
+  image_encoder:
+    type: "resnet50"
+    pretrained: true
+    embedding_dim: 128
+    projection_hidden_dim: 512
+    use_dilated_conv: true
+
+# ============= Zero-Shot Classification =============
+zero_shot:
+  dataset: "rsna_pneumonia"
+  
+  # Data paths
+  csv_file: "data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_train_labels.csv"
+  dicom_dir: "data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_train_images"
+  
+  # Text prompts for classification
+  prompts:
+    pneumonia:
+      - "pneumonia"
+      - "lung opacity"
+      - "consolidation in the lung"
+      - "findings consistent with pneumonia"
+      - "opacity in the lung field"
+    normal:
+      - "normal"
+      - "no pneumonia"
+      - "clear lungs"
+      - "normal chest x-ray"
+      - "no acute disease"
+  
+  # Evaluation settings
+  batch_size: 8
+  temperature: 0.07  # Temperature for softmax (can differ from training)
+  num_workers: 4
+  
+  # Output
+  output_dir: "outputs/evaluation/zero_shot"
+  save_predictions: true
+
+# ============= Phrase Grounding =============
+phrase_grounding:
+  dataset: "rsna_pneumonia"
+  
+  # Data paths
+  csv_file: "data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_train_labels.csv"  # RSNA format: patientId,x,y,width,height,Target
+  dicom_dir: "data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_train_images"
+  
+  # Phrases to evaluate
+  phrases:
+    - "pneumonia opacity in the lung"
+    - "consolidation"
+    - "lung opacity"
+  
+  # Evaluation settings
+  batch_size: 1
+  num_workers: 0  # 0 for phrase grounding to avoid issues
+  
+  # Metrics
+  metrics:
+    - "pointing_game_accuracy"  # Is max attention inside bbox?
+    - "iou"  # Intersection over Union
+    - "recall@15"  # Recall at top 15% attention
+    - "recall@30"  # Recall at top 30% attention
+  
+  # Visualization
+  visualize: true
+  num_visualize: 20  # Number of samples to visualize
+  
+  # Output
+  output_dir: "outputs/evaluation/phrase_grounding"
+  viz_dir: "outputs/evaluation/phrase_grounding/visualizations"
+
+# ============= MS-CXR Phrase Grounding (Optional) =============
+ms_cxr_grounding:
+  enabled: false  # Set to true if you have MS-CXR dataset
+  csv_file: "data/ms_cxr/MS_CXR_Local_Alignment_v1.1.0.csv"
+  image_dir: "data/mimic_cxr/files"
+  
+  batch_size: 1
+  num_workers: 0
+  output_dir: "outputs/evaluation/ms_cxr_grounding"
+
+# ============= Linear Probe / Few-Shot Segmentation =============
+linear_probe:
+  enabled: true
+  dataset: "rsna_pneumonia"
+  
+  # Use fraction of training data (e.g., 0.05 for 5%)
+  few_shot_fraction: 0.05
+  
+  # Data paths
+  csv_file: "data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_train_labels.csv"
+  dicom_dir: "data/rsna_pneumonia/raw/rsna-pneumonia-detection-challenge/stage_2_train_images"
+  
+  # Training / Linear Probe settings
+  epochs: 4
+  batch_size: 8
+  learning_rate: 1e-4
+  num_workers: 0
+  
+  # Output
+  output_dir: "outputs/evaluation/linear_probe"
+
+# ============= General Settings =============
+general:
+  device: "cuda"  # "cuda" or "cpu"
+  seed: 42
+  
+  # Image preprocessing (should match training)
+  image:
+    size: 224  # ResNet-50 standard
+    mean: [0.485, 0.456, 0.406]  # ImageNet normalization
+    std: [0.229, 0.224, 0.225]
+
+# ============= Expected Results (from paper) =============
+# Reference: "Making the Most of Text Semantics to Improve Biomedical Vision–Language Processing"
+paper_benchmarks:
+  zero_shot:
+    rsna_pneumonia_auc: 0.75  # Approximate (paper doesn't report exact RSNA)
+    chexpert_mean_auc: 0.79
+  phrase_grounding:
+    ms_cxr_pga: 0.632  # Pointing Game Accuracy on MS-CXR
+    ms_cxr_recall@15: 0.45  # Approximate
+  linear_probe:
+    rsna_5percent_iou: 0.446  # 5% linear probe IoU (from Table 7)
+    rsna_5percent_dice: 0.592  # 5% linear probe Dice
+
